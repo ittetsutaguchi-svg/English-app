@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="瞬間英作文" />
+  <meta name="theme-color" content="#F4F6FA" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231E3A8A'/%3E%3Ccircle cx='90' cy='68' r='28' fill='%23FFFFFF' fill-opacity='0.14'/%3E%3Ctext x='90' y='80' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='44' font-weight='800' fill='%23FFFFFF'%3EEn%3C/text%3E%3Ctext x='90' y='132' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='22' font-weight='700' fill='%23BFDBFE'%3E%E7%9E%AC%E9%96%93%E8%8B%B1%E4%BD%9C%E6%96%87%3C/text%3E%3C/svg%3E" />
+  <title>瞬間英作文</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: #F4F6FA;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* Main 1-Screen Container */
+    .app-container {
+      max-width: 480px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    /* 1. Compact Header */
+    .header-row {
+      flex-shrink: 0;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1E293B;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .counter-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1E3A8A;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .streak-pill {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #1E293B;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.04);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .streak-pill.goal-met {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+      color: #059669;
+    }
+
+    .add-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #1E293B;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.05);
+      flex-shrink: 0;
+    }
+
+    /* 2. Category Filter Row */
+    .category-row {
+      flex-shrink: 0;
+      height: 29px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex: 1 0 auto;
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .cat-pill.active {
+      background: #1E3A8A;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    /* 3. Slim Level & Shuffle Row */
+    .level-shuffle-row {
+      flex-shrink: 0;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .level-seg {
+      flex: 1 1 auto;
+      height: 100%;
+      background: #E2E8F0;
+      border-radius: 9px;
+      padding: 2px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .level-btn {
+      height: 100%;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .level-btn.active {
+      background: #FFFFFF;
+      color: #1E3A8A;
+      font-weight: 800;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.1);
+    }
+
+    .shuffle-btn {
+      flex-shrink: 0;
+      width: 34px;
+      height: 28px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #64748B;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .shuffle-btn.active {
+      background: #1E3A8A;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    /* 4. Problem Card (Strictly 50/50 JP/EN, max-height 37dvh) */
+    .question-card {
+      flex: 0 1 36dvh;
+      min-height: 152px;
+      max-height: 37dvh;
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid #E2E8F0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.05);
+    }
+
+    .progress-track {
+      flex-shrink: 0;
+      width: 100%;
+      height: 4px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #1E3A8A;
+      transition: width 0.08s linear, background-color 0.15s ease;
+    }
+
+    .progress-bar.jp { background: #2563EB; }
+    .progress-bar.think { background: #D97706; }
+    .progress-bar.en { background: #059669; }
+
+    .card-header {
+      flex-shrink: 0;
+      padding: 7px 12px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .card-lv-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .card-lv-badge.lv1 {
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+
+    .card-lv-badge.lv2 {
+      background: #EFF6FF;
+      color: #2563EB;
+      border: 1px solid #BFDBFE;
+    }
+
+    .card-lv-badge.lv3 {
+      background: #EEF2FF;
+      color: #1E3A8A;
+      border: 1px solid #C7D2FE;
+    }
+
+    .card-cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      background: #F1F5F9;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #64748B;
+      border: 1px solid #E2E8F0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .status-pill.jp {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+    }
+
+    .status-pill.think {
+      background: #FFFBEB;
+      color: #D97706;
+      border-color: #FDE68A;
+    }
+
+    .status-pill.en {
+      background: #ECFDF5;
+      color: #059669;
+      border-color: #A7F3D0;
+    }
+
+    .card-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 4px 12px 10px;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .jp-area {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .jp-text {
+      font-size: clamp(15.5px, 4.1vw, 18px);
+      font-weight: 800;
+      line-height: 1.38;
+      color: #1E293B;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .en-area {
+      height: 100%;
+      min-height: 0;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .en-area:active {
+      background: #F1F5F9;
+    }
+
+    .en-text {
+      font-size: clamp(14.5px, 3.8vw, 17px);
+      font-weight: 700;
+      line-height: 1.35;
+      color: #1E3A8A;
+      transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .en-text.blurred {
+      filter: blur(6px);
+      opacity: 0.35;
+      user-select: none;
+    }
+
+    .en-placeholder {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94A3B8;
+    }
+
+    /* 5. Playback Control Bar */
+    .controls-row {
+      flex-shrink: 0;
+      height: 48px;
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      height: 100%;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #1E293B;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.04);
+      white-space: nowrap;
+    }
+
+    .ctrl-btn.play-btn {
+      background: #1E3A8A;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .ctrl-btn.play-btn.playing {
+      background: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+
+    /* 6. Compact Dual Sliders Row */
+    .sliders-row {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 7px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.03);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .slider-val {
+      color: #1E3A8A;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #1E3A8A;
+      height: 6px;
+      cursor: pointer;
+    }
+
+    /* 7. Cafe BGM Bar */
+    .bgm-row {
+      flex-shrink: 0;
+      height: 44px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.03);
+    }
+
+    .bgm-toggle {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .bgm-toggle.on {
+      background: #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    .bgm-styles {
+      flex: 1 1 auto;
+      height: 34px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: #F1F5F9;
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .bgm-style-btn {
+      height: 100%;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .bgm-style-btn.active {
+      background: #FFFFFF;
+      color: #1E3A8A;
+      font-weight: 800;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.08);
+    }
+
+    /* 8. Bottom Blind-Tap Action Area */
+    .blind-row {
+      flex: 1 1 auto;
+      min-height: 96px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .blind-btn {
+      height: 100%;
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      transition: background-color 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+    }
+
+    .blind-btn.ok {
+      background: #ECFDF5;
+      border: 2px solid #6EE7B7;
+      color: #059669;
+    }
+
+    .blind-btn.ok.flash {
+      background: #D1FAE5;
+      border-color: #059669;
+      transform: scale(0.98);
+    }
+
+    .blind-btn.weak {
+      background: #FEF2F2;
+      border: 2px solid #FCA5A5;
+      color: #DC2626;
+    }
+
+    .blind-btn.weak.flash {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      transform: scale(0.98);
+    }
+
+    .blind-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .blind-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 41, 59, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(30, 41, 59, 0.22);
+      user-select: text;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+
+    .modal-close {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Modal Tabs */
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .modal-tab-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+      text-align: center;
+    }
+
+    .modal-tab-btn.active {
+      background: #FFFFFF;
+      color: #1E3A8A;
+      font-weight: 800;
+      box-shadow: 0 1px 2px rgba(30, 41, 59, 0.08);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Form Controls inside Modals */
+    .form-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .form-input, .form-select, .modal-textarea {
+      width: 100%;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #1E293B;
+    }
+
+    .modal-textarea {
+      min-height: 100px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      resize: vertical;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .modal-btn.primary {
+      background: #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    .modal-btn.outline {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #1E293B;
+    }
+
+    .modal-btn.danger {
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #DC2626;
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Stats Modal UI */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-box-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1E3A8A;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-box-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .goal-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    .goal-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .goal-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #475569;
+    }
+
+    .goal-chip.active {
+      background: #1E3A8A;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+    }
+
+    .week-cal {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .day-bar-wrap {
+      width: 14px;
+      height: 44px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .day-bar-fill {
+      width: 100%;
+      background: #1E3A8A;
+      border-radius: 999px;
+      transition: height 0.25s ease;
+    }
+
+    .day-bar-fill.met {
+      background: #059669;
+    }
+
+    .day-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .day-cnt {
+      font-size: 10px;
+      font-weight: 800;
+      color: #1E293B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lv-prog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .lv-prog-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lv-prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .lv-prog-track {
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .lv-prog-bar {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Phrase List Tab */
+    .phrase-list {
+      max-height: 36dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phrase-item {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .phrase-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .phrase-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #475569;
+    }
+
+    .mini-chip.weak-on {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+      color: #DC2626;
+    }
+
+    .mini-chip.del {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+      color: #DC2626;
+    }
+
+    .phrase-jp {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+
+    .phrase-en {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1E3A8A;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      transition: transform 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.24);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-container">
+    <!-- 1. Compact Header -->
+    <header class="header-row">
+      <div class="header-left">
+        <span class="app-title">瞬間英作文</span>
+        <span id="counterPill" class="counter-pill">1 / 54</span>
+      </div>
+      <div class="header-right">
+        <button id="streakBtn" class="streak-pill" type="button" aria-label="学習統計と目標">🔥 0日 · 0/15</button>
+        <button id="openManageBtn" class="add-btn" type="button" aria-label="問題追加と管理">＋</button>
+      </div>
+    </header>
+
+    <!-- 2. Category Filter Row -->
+    <nav id="categoryRow" class="category-row" aria-label="カテゴリ"></nav>
+
+    <!-- 3. Slim Level & Shuffle Row -->
+    <div class="level-shuffle-row">
+      <nav id="levelSeg" class="level-seg" aria-label="レベル"></nav>
+      <button id="shuffleBtn" class="shuffle-btn" type="button" aria-label="シャッフル切替" title="シャッフル">🔀</button>
+    </div>
+
+    <!-- 4. Problem Card (Strictly 50/50 JP/EN) -->
+    <section class="question-card" aria-live="polite">
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div class="card-header">
+        <div class="card-badges">
+          <span id="cardLvBadge" class="card-lv-badge lv1">Lv.1</span>
+          <span id="cardCatTag" class="card-cat-tag">実務・経営</span>
+        </div>
+        <span id="statusPill" class="status-pill">待機中</span>
+      </div>
+      <div class="card-body">
+        <div class="jp-area">
+          <div id="jpText" class="jp-text">読み込み中...</div>
+        </div>
+        <div id="enArea" class="en-area" role="button" tabindex="0" aria-label="英語解答を表示">
+          <div id="enText" class="en-placeholder">タップで英語を表示</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Playback Control Bar -->
+    <section class="controls-row" aria-label="再生コントロール">
+      <button id="prevBtn" class="ctrl-btn" type="button">⏮ 前へ</button>
+      <button id="playBtn" class="ctrl-btn play-btn" type="button">▶ 自動再生</button>
+      <button id="speakEnBtn" class="ctrl-btn" type="button">🔊 英語</button>
+      <button id="nextBtn" class="ctrl-btn" type="button">次へ ⏭</button>
+    </section>
+
+    <!-- 6. Compact Dual Sliders Row -->
+    <section class="sliders-row" aria-label="待ち時間と英語速度">
+      <div class="slider-group">
+        <div class="slider-head">
+          <span>待ち時間</span>
+          <span id="pauseVal" class="slider-val">3.5秒</span>
+        </div>
+        <input id="pauseSlider" type="range" min="1.0" max="8.0" step="0.5" value="3.5" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-head">
+          <span>英語速度</span>
+          <span id="rateVal" class="slider-val">1.0x</span>
+        </div>
+        <input id="rateSlider" type="range" min="0.7" max="1.4" step="0.1" value="1.0" />
+      </div>
+    </section>
+
+    <!-- 7. Cafe BGM Bar -->
+    <section class="bgm-row" aria-label="カフェBGM">
+      <button id="bgmToggleBtn" class="bgm-toggle" type="button">♪ BGM OFF</button>
+      <div class="bgm-styles" role="group" aria-label="BGMスタイル">
+        <button class="bgm-style-btn active" type="button" data-style="piano">カフェピアノ</button>
+        <button class="bgm-style-btn" type="button" data-style="bossa">ボサノバ</button>
+        <button class="bgm-style-btn" type="button" data-style="lofi">チルLo-Fi</button>
+      </div>
+    </section>
+
+    <!-- 8. Bottom Blind-Tap Action Area -->
+    <footer class="blind-row" aria-label="ブラインド操作">
+      <button id="okBtn" class="blind-btn ok" type="button">
+        <span class="blind-title">OK (次へ)</span>
+        <span class="blind-sub">習得カウント＋即次へ</span>
+      </button>
+      <button id="weakBtn" class="blind-btn weak" type="button">
+        <span class="blind-title">詰まった (3問後)</span>
+        <span class="blind-sub">苦手登録・思考中は即解答</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Stats & Progress Modal -->
+  <div id="statsModal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">学習記録・モチベーション</span>
+        <button id="closeStatsBtn" class="modal-close" type="button">閉じる</button>
+      </div>
+      <div id="statsSummaryGrid" class="stats-summary-grid"></div>
+      <div class="goal-picker">
+        <span style="font-size:12px;font-weight:700;color:#334155;">1日の目標 (問)</span>
+        <div id="goalBtns" class="goal-btns">
+          <button class="goal-chip" type="button" data-goal="10">10</button>
+          <button class="goal-chip" type="button" data-goal="15">15</button>
+          <button class="goal-chip" type="button" data-goal="20">20</button>
+          <button class="goal-chip" type="button" data-goal="30">30</button>
+        </div>
+      </div>
+      <div>
+        <span class="form-label">直近7日間の学習履歴</span>
+        <div id="weekCal" class="week-cal"></div>
+      </div>
+      <div>
+        <span class="form-label">レベル別 習得進捗</span>
+        <div id="lvProgList" class="lv-prog-list"></div>
+      </div>
+      <button id="resetStatsBtn" class="modal-btn danger" type="button">学習統計のみリセット</button>
+    </div>
+  </div>
+
+  <!-- Enhanced '+' Manage Modal (3 Tabs) -->
+  <div id="manageModal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">問題の追加・管理</span>
+        <button id="closeManageBtn" class="modal-close" type="button">閉じる</button>
+      </div>
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab-btn active" type="button" data-tab="single">1問追加</button>
+        <button class="modal-tab-btn" type="button" data-tab="bulk">一括・AI連携</button>
+        <button class="modal-tab-btn" type="button" data-tab="list">問題一覧</button>
+      </div>
+
+      <!-- Tab 1: Single Add -->
+      <div id="tab-single" class="tab-pane active">
+        <div>
+          <label class="form-label" for="addJpInput">日本語フレーズ</label>
+          <input id="addJpInput" class="form-input" type="text" placeholder="例：まず結論から話します。" />
+        </div>
+        <div>
+          <label class="form-label" for="addEnInput">英語解答</label>
+          <input id="addEnInput" class="form-input" type="text" placeholder="例：Let me start with the conclusion." />
+        </div>
+        <div class="modal-grid-2">
+          <div>
+            <label class="form-label" for="addCatSelect">カテゴリ</label>
+            <select id="addCatSelect" class="form-select">
+              <option value="実務・経営">実務・経営</option>
+              <option value="日常・家庭">日常・家庭</option>
+              <option value="Versant構文">Versant構文</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="addLvSelect">レベル</label>
+            <select id="addLvSelect" class="form-select">
+              <option value="1">Lv.1 基礎</option>
+              <option value="2" selected>Lv.2 標準</option>
+              <option value="3">Lv.3 実践</option>
+            </select>
+          </div>
+        </div>
+        <button id="addSingleBtn" class="modal-btn primary" type="button">この1問を追加する</button>
+      </div>
+
+      <!-- Tab 2: Bulk / AI Sync -->
+      <div id="tab-bulk" class="tab-pane">
+        <button id="copyPromptBtn" class="modal-btn primary" type="button">📋 週次プロンプトをコピー</button>
+        <textarea id="jsonTextarea" class="modal-textarea" placeholder='[{"level":2,"category":"実務・経営","jp":"日本語","en":"English."}]'></textarea>
+        <button id="importJsonBtn" class="modal-btn primary" type="button">取り込む (JSON追加)</button>
+        <div class="modal-grid-2">
+          <button id="exportJsonBtn" class="modal-btn outline" type="button">JSON書出</button>
+          <button id="resetDeckBtn" class="modal-btn danger" type="button">初期データに戻す</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Phrase List -->
+      <div id="tab-list" class="tab-pane">
+        <input id="searchInput" class="form-input" type="text" placeholder="キーワードで検索（日本語・英語）..." />
+        <div id="phraseList" class="phrase-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. SafeStorage (try/catch + Memory Fallback)
+      ========================================= */
+      const STORE_KEYS = {
+        DECK: 'shunkan_os_v5_deck',
+        SETTINGS: 'shunkan_os_v5_settings',
+        STATS: 'shunkan_os_v5_stats'
+      };
+      const memFallback = {};
+
+      const SafeStorage = {
+        get(key, fallback) {
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              const raw = window.localStorage.getItem(key);
+              if (raw !== null) return JSON.parse(raw);
+            }
+          } catch (e) {}
+          return key in memFallback ? memFallback[key] : fallback;
+        },
+        set(key, val) {
+          memFallback[key] = val;
+          try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+              window.localStorage.setItem(key, JSON.stringify(val));
+            }
+          } catch (e) {}
+        }
+      };
+
+      /* =========================================
+         2. Date, Toast & Clipboard Helpers
+      ========================================= */
+      function getTodayKey(offsetDays) {
+        const d = new Date();
+        if (offsetDays) d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* =========================================
+         3. Screen Wake Lock (Safe Wrapper)
+      ========================================= */
+      let wakeLockSentinel = null;
+
+      async function acquireWakeLock() {
+        try {
+          if ('wakeLock' in navigator && navigator.wakeLock && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+            });
+          }
+        } catch (e) {}
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            wakeLockSentinel.release().catch(() => {});
+            wakeLockSentinel = null;
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isPlaying) {
+          acquireWakeLock();
+        }
+      });
+
+      /* =========================================
+         4. Initial 54 Personalized Questions
+      ========================================= */
+      const CATEGORIES = ['すべて', '実務・経営', '日常・家庭', 'Versant構文', '苦手'];
+      const LEVELS = [
+        { id: 0, label: '全Lv' },
+        { id: 1, label: 'Lv.1 基礎' },
+        { id: 2, label: 'Lv.2 標準' },
+        { id: 3, label: 'Lv.3 実践' }
+      ];
+
+      const INITIAL_QUESTIONS = [
+        // --- Lv.1 基礎 (18) ---
+        { id: 'lv1_b1', level: 1, category: '実務・経営', jp: 'この案はシンプルで分かりやすいです。', en: 'This plan is simple and clear.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_b2', level: 1, category: '実務・経営', jp: 'まず事実を確認しましょう。', en: 'Let us check the facts first.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_b3', level: 1, category: '実務・経営', jp: '来週までに資料を作ります。', en: 'I will make the slides by next week.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_b4', level: 1, category: '実務・経営', jp: 'そのルールは少し古いです。', en: 'That rule is a little old.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_b5', level: 1, category: '実務・経営', jp: 'チームでよく話す必要があります。', en: 'We need to talk well in our team.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_b6', level: 1, category: '実務・経営', jp: '今は時間が足りません。', en: 'We do not have enough time now.', weak: false, mastered: 0, custom: false },
+
+        { id: 'lv1_d1', level: 1, category: '日常・家庭', jp: '今日は早く家に帰りたいです。', en: 'I want to go home early today.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_d2', level: 1, category: '日常・家庭', jp: '週末に公園で走ります。', en: 'I run in the park on weekends.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_d3', level: 1, category: '日常・家庭', jp: '娘は最近よく話します。', en: 'My daughter talks a lot these days.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_d4', level: 1, category: '日常・家庭', jp: 'サウナに入ると疲れが取れます。', en: 'A sauna helps me feel fresh.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_d5', level: 1, category: '日常・家庭', jp: '平日の昼はセブンで買います。', en: 'I buy lunch at 7-Eleven on weekdays.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_d6', level: 1, category: '日常・家庭', jp: '次の休みにゴルフの練習に行きます。', en: 'I will go to golf practice on my next day off.', weak: false, mastered: 0, custom: false },
+
+        { id: 'lv1_v1', level: 1, category: 'Versant構文', jp: 'なぜそれを変えるのですか？', en: 'Why do you want to change it?', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_v2', level: 1, category: 'Versant構文', jp: '昨日そのメールを送りましたか？', en: 'Did you send that email yesterday?', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_v3', level: 1, category: 'Versant構文', jp: 'それは私にとってとても大切です。', en: 'It is very important for me.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_v4', level: 1, category: 'Versant構文', jp: 'もっと早く起きるべきでした。', en: 'I should have woken up earlier.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_v5', level: 1, category: 'Versant構文', jp: 'いつでも手伝えますよ。', en: 'I can help you anytime.', weak: false, mastered: 0, custom: false },
+        { id: 'lv1_v6', level: 1, category: 'Versant構文', jp: 'まだ答えが決まっていません。', en: 'I have not decided the answer yet.', weak: false, mastered: 0, custom: false },
+
+        // --- Lv.2 標準 (18) ---
+        { id: 'lv2_b1', level: 2, category: '実務・経営', jp: '現場の声を聞かないと、いい制度は作れません。', en: 'If we do not listen to the field, we cannot make a good system.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_b2', level: 2, category: '実務・経営', jp: 'みんなが納得できる理由を説明したいです。', en: 'I want to explain a reason that everyone can accept.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_b3', level: 2, category: '実務・経営', jp: 'この仕事を減らす方法を探しています。', en: 'I am looking for a way to reduce this work.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_b4', level: 2, category: '実務・経営', jp: 'AIを使えば、もっと早く準備できます。', en: 'If we use AI, we can prepare much faster.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_b5', level: 2, category: '実務・経営', jp: '評価の基準をはっきりさせることが大切です。', en: 'It is important to make the review rules clear.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_b6', level: 2, category: '実務・経営', jp: 'これまでずっとこのやり方でやってきました。', en: 'We have done it this way until now.', weak: false, mastered: 0, custom: false },
+
+        { id: 'lv2_d1', level: 2, category: '日常・家庭', jp: '仕事が遅くなっても、睡眠時間は守りたいです。', en: 'Even if work finishes late, I want to keep my sleep time.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_d2', level: 2, category: '日常・家庭', jp: '妻と相談して、来月の予定を決めました。', en: 'After talking with my wife, I decided our plans for next month.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_d3', level: 2, category: '日常・家庭', jp: '雨が降らなければ、明日の朝に30分走ります。', en: 'If it does not rain, I will run for thirty minutes tomorrow morning.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_d4', level: 2, category: '日常・家庭', jp: '子供と遊ぶ時間を作るために、平日に集中します。', en: 'To make time to play with my child, I focus hard on weekdays.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_d5', level: 2, category: '日常・家庭', jp: '久しぶりに剣道を再開したいと思っています。', en: 'I am thinking about starting kendo again after a long break.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_d6', level: 2, category: '日常・家庭', jp: '飲み会の次の日は、食事を軽くするようにしています。', en: 'The day after a drinking party, I try to eat light meals.', weak: false, mastered: 0, custom: false },
+
+        { id: 'lv2_v1', level: 2, category: 'Versant構文', jp: 'もし時間があれば、もう一度確認してもらえますか？', en: 'If you have time, could you check it one more time?', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_v2', level: 2, category: 'Versant構文', jp: '彼が言ったことは、半分だけ正しいと思います。', en: 'I think what he said is only half right.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_v3', level: 2, category: 'Versant構文', jp: 'どれくらい時間がかかるか教えてくれますか？', en: 'Could you tell me how long it will take?', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_v4', level: 2, category: 'Versant構文', jp: '以前よりも英語を話すのが楽になってきました。', en: 'Speaking English has become easier than before.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_v5', level: 2, category: 'Versant構文', jp: 'この問題を解決できる人を探しています。', en: 'I am looking for someone who can solve this problem.', weak: false, mastered: 0, custom: false },
+        { id: 'lv2_v6', level: 2, category: 'Versant構文', jp: '予定が変わったら、すぐにお知らせします。', en: 'As soon as the schedule changes, I will let you know.', weak: false, mastered: 0, custom: false },
+
+        // --- Lv.3 実践 (18) ---
+        { id: 'lv3_b1', level: 3, category: '実務・経営', jp: '現場の負担と収益性のバランスを取る必要がある。', en: 'We need to balance frontline workload and profitability.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_b2', level: 3, category: '実務・経営', jp: '制度の目的を現場の言葉で説明すべきだ。', en: 'We should explain the goal of the system in frontline words.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_b3', level: 3, category: '実務・経営', jp: 'これまでのやり方をそのまま続けるわけにはいかない。', en: 'We cannot just keep doing things the old way.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_b4', level: 3, category: '実務・経営', jp: '短期のコストと中長期の成長を分けて考えるべきだ。', en: 'We should separate short-term costs from long-term growth.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_b5', level: 3, category: '実務・経営', jp: 'シニア層の経験をどう活かすかが大きな課題だ。', en: 'How to use senior staff experience is a major challenge.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_b6', level: 3, category: '実務・経営', jp: 'AIに任せる部分と人が判断する部分を明確にしたい。', en: 'I want to draw a clear line between AI tasks and human judgment.', weak: false, mastered: 0, custom: false },
+
+        { id: 'lv3_d1', level: 3, category: '日常・家庭', jp: '平日は時間が限られているので、優先順位を絞っている。', en: 'Since weekday time is tight, I keep my priorities narrow.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_d2', level: 3, category: '日常・家庭', jp: '飲み会を楽しみつつ、週全体で体重をコントロールする。', en: 'I enjoy drinking parties while managing my weight over the whole week.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_d3', level: 3, category: '日常・家庭', jp: '移動中のスキマ時間を英語のアウトプットに変えたい。', en: 'I want to turn my commute gaps into English output time.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_d4', level: 3, category: '日常・家庭', jp: '2歳の娘の成長を見ていると、毎日があっという間だ。', en: 'Watching my two-year-old daughter grow makes every day fly by.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_d5', level: 3, category: '日常・家庭', jp: 'ゴルフのスコアを伸ばすには、アプローチの安定が鍵だ。', en: 'Steady short-game shots are the key to lowering my golf score.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_d6', level: 3, category: '日常・家庭', jp: '夜のミストサウナが1日の疲れをリセットしてくれる。', en: 'The evening mist sauna resets all the stress from my day.', weak: false, mastered: 0, custom: false },
+
+        { id: 'lv3_v1', level: 3, category: 'Versant構文', jp: '前提が変わった以上、元の計画を見直す必要がある。', en: 'Since the premise has changed, we need to review the original plan.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_v2', level: 3, category: 'Versant構文', jp: 'メリットだけでなく、一番のリスクも先に確認しておこう。', en: 'Let us check the biggest risk first, not just the benefits.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_v3', level: 3, category: 'Versant構文', jp: 'そのやり方は一見良さそうだが、現場では続かないと思う。', en: 'That approach looks good at first, but I do not think it will last on site.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_v4', level: 3, category: 'Versant構文', jp: '結論から言うと、今回は見送るのが最も合理的だ。', en: 'To put it simply, passing on it this time is the most logical choice.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_v5', level: 3, category: 'Versant構文', jp: 'もし反対意見があるなら、今のうちに出してほしい。', en: 'If anyone has an opposing view, I want to hear it now.', weak: false, mastered: 0, custom: false },
+        { id: 'lv3_v6', level: 3, category: 'Versant構文', jp: '数字の裏側にある現場の事情を無視してはいけない。', en: 'We must not ignore the frontline reality behind the numbers.', weak: false, mastered: 0, custom: false }
+      ];
+
+      /* =========================================
+         5. Disposable-Bus Cafe BGM & Chime Engine
+      ========================================= */
+      const CafeBgm = (function () {
+        let ctx = null;
+        let masterGain = null;
+        let sessionId = 0;
+        let timerId = null;
+        let activeBus = null;
+        let running = false;
+        let currentStyle = 'piano';
+        const VOL = 0.14;
+
+        function mtof(m) {
+          return 440 * Math.pow(2, (m - 69) / 12);
+        }
+
+        function ensureCtx() {
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return false;
+              ctx = new AC();
+              masterGain = ctx.createGain();
+              masterGain.gain.setValueAtTime(1.0, ctx.currentTime);
+              masterGain.connect(ctx.destination);
+            }
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function playGoalChime() {
+          try {
+            if (!ensureCtx()) return;
+            const now = ctx.currentTime + 0.02;
+            const notes = [64, 68, 71, 76]; // E major gentle arpeggio
+            notes.forEach((m, i) => {
+              const o = ctx.createOscillator();
+              const g = ctx.createGain();
+              o.type = 'sine';
+              o.frequency.setValueAtTime(mtof(m), now + i * 0.09);
+              g.gain.setValueAtTime(0.0001, now + i * 0.09);
+              g.gain.linearRampToValueAtTime(0.14, now + i * 0.09 + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.55);
+              o.connect(g);
+              g.connect(masterGain);
+              o.start(now + i * 0.09);
+              o.stop(now + i * 0.09 + 0.6);
+            });
+          } catch (e) {}
+        }
+
+        function tonePiano(dest, freq, t, dur, amp) {
+          try {
+            const o1 = ctx.createOscillator();
+            const o2 = ctx.createOscillator();
+            const g = ctx.createGain();
+            const hg = ctx.createGain();
+            o1.type = 'triangle';
+            o1.frequency.setValueAtTime(freq, t);
+            o2.type = 'sine';
+            o2.frequency.setValueAtTime(freq * 2, t);
+            hg.gain.setValueAtTime(0.26, t);
+            hg.gain.exponentialRampToValueAtTime(0.01, t + Math.min(0.2, dur));
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(amp * 0.35, t + Math.min(0.18, dur * 0.5));
+            g.gain.linearRampToValueAtTime(0.0001, t + dur);
+            o1.connect(g);
+            o2.connect(hg);
+            hg.connect(g);
+            g.connect(dest);
+            o1.start(t);
+            o2.start(t);
+            o1.stop(t + dur + 0.04);
+            o2.stop(t + dur + 0.04);
+          } catch (e) {}
+        }
+
+        function toneGuitar(dest, freq, t, dur, amp) {
+          try {
+            const o = ctx.createOscillator();
+            const f = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(freq, t);
+            f.type = 'lowpass';
+            f.frequency.setValueAtTime(2100, t);
+            f.frequency.exponentialRampToValueAtTime(600, t + Math.min(0.22, dur));
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(amp * 0.22, t + 0.14);
+            g.gain.linearRampToValueAtTime(0.0001, t + dur);
+            o.connect(f);
+            f.connect(g);
+            g.connect(dest);
+            o.start(t);
+            o.stop(t + dur + 0.04);
+          } catch (e) {}
+        }
+
+        function tonePad(dest, freq, t, dur, amp) {
+          try {
+            const o1 = ctx.createOscillator();
+            const o2 = ctx.createOscillator();
+            const f = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            o1.type = 'sine';
+            o1.frequency.setValueAtTime(freq, t);
+            o2.type = 'triangle';
+            o2.frequency.setValueAtTime(freq * 1.004, t);
+            f.type = 'lowpass';
+            f.frequency.setValueAtTime(950, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp, t + 0.03);
+            g.gain.linearRampToValueAtTime(amp * 0.65, t + dur * 0.6);
+            g.gain.linearRampToValueAtTime(0.0001, t + dur);
+            o1.connect(f);
+            o2.connect(f);
+            f.connect(g);
+            g.connect(dest);
+            o1.start(t);
+            o2.start(t);
+            o1.stop(t + dur + 0.05);
+            o2.stop(t + dur + 0.05);
+          } catch (e) {}
+        }
+
+        function toneBass(dest, freq, t, dur, amp, type) {
+          try {
+            const o = ctx.createOscillator();
+            const f = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            o.type = type || 'triangle';
+            o.frequency.setValueAtTime(freq, t);
+            f.type = 'lowpass';
+            f.frequency.setValueAtTime(420, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(amp * 0.35, t + Math.min(0.2, dur * 0.6));
+            g.gain.linearRampToValueAtTime(0.0001, t + dur);
+            o.connect(f);
+            f.connect(g);
+            g.connect(dest);
+            o.start(t);
+            o.stop(t + dur + 0.04);
+          } catch (e) {}
+        }
+
+        function toneClave(dest, t, amp) {
+          try {
+            const o = ctx.createOscillator();
+            const f = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(1750, t);
+            o.frequency.exponentialRampToValueAtTime(1180, t + 0.025);
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(1550, t);
+            f.Q.value = 5.0;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp, t + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+            o.connect(f);
+            f.connect(g);
+            g.connect(dest);
+            o.start(t);
+            o.stop(t + 0.05);
+          } catch (e) {}
+        }
+
+        function toneDrum(dest, t, kind) {
+          try {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            if (kind === 'kick') {
+              o.type = 'sine';
+              o.frequency.setValueAtTime(130, t);
+              o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+              g.gain.setValueAtTime(0.4, t);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+              o.connect(g);
+              g.connect(dest);
+              o.start(t);
+              o.stop(t + 0.19);
+            } else {
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(460, t);
+              o.frequency.exponentialRampToValueAtTime(190, t + 0.045);
+              g.gain.setValueAtTime(0.2, t);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+              o.connect(g);
+              g.connect(dest);
+              o.start(t);
+              o.stop(t + 0.08);
+            }
+          } catch (e) {}
+        }
+
+        const PIANO_BARS = [
+          { bass: [38, 41, 45, 43], chord: [53, 57, 60, 64], mel: [72, 74, 76] },
+          { bass: [43, 47, 50, 46], chord: [53, 59, 64, 69], mel: [74, 71, 69] },
+          { bass: [48, 52, 55, 50], chord: [52, 55, 59, 62], mel: [76, 74, 72] },
+          { bass: [45, 49, 52, 43], chord: [55, 58, 61, 64], mel: [73, 76, 72] }
+        ];
+        const BOSSA_BARS = [
+          { root: 41, fifth: 48, chord: [57, 60, 64, 67] },
+          { root: 43, fifth: 50, chord: [59, 62, 65, 69] },
+          { root: 40, fifth: 47, chord: [55, 59, 62, 67] },
+          { root: 45, fifth: 52, chord: [55, 61, 64, 67] }
+        ];
+        const LOFI_BARS = [
+          { bass: 40, chord: [55, 59, 62, 66], arp: [71, 74, 78, 76] },
+          { bass: 45, chord: [55, 61, 66, 69], arp: [73, 76, 78, 74] },
+          { bass: 38, chord: [54, 57, 61, 64], arp: [69, 73, 76, 74] },
+          { bass: 35, chord: [57, 62, 63, 66], arp: [71, 74, 75, 78] }
+        ];
+
+        function triggerStep(mySess, bus, style, step) {
+          if (mySess !== sessionId || !running || !ctx || !bus) return;
+          const now = ctx.currentTime + 0.015;
+
+          if (style === 'piano') {
+            const bar = PIANO_BARS[Math.floor(step / 8) % PIANO_BARS.length];
+            const sub = step % 8;
+            const t = now + (sub % 2 === 1 ? 0.032 : 0);
+            if (sub % 2 === 0) toneBass(bus, mtof(bar.bass[sub / 2]), t, 0.42, 0.32, 'triangle');
+            if (sub === 0 || sub === 3 || sub === 6) {
+              const dur = sub === 3 ? 0.5 : 0.3;
+              bar.chord.forEach((m, i) => tonePiano(bus, mtof(m), t + i * 0.01, dur, 0.16));
+            }
+            if (sub === 1) tonePiano(bus, mtof(bar.mel[0]), t, 0.28, 0.14);
+            if (sub === 4) tonePiano(bus, mtof(bar.mel[1]), t, 0.32, 0.14);
+            if (sub === 7) tonePiano(bus, mtof(bar.mel[2]), t, 0.28, 0.12);
+          } else if (style === 'bossa') {
+            const bar = BOSSA_BARS[Math.floor(step / 16) % BOSSA_BARS.length];
+            const sub = step % 16;
+            if (sub === 0 || sub === 8) toneBass(bus, mtof(bar.root), now, 0.65, 0.34, 'sine');
+            else if (sub === 6 || sub === 14) toneBass(bus, mtof(bar.fifth), now, 0.24, 0.28, 'sine');
+            if (sub === 0 || sub === 3 || sub === 6 || sub === 10 || sub === 12) {
+              const dur = (sub === 6 || sub === 12) ? 0.36 : 0.24;
+              bar.chord.forEach((m, i) => toneGuitar(bus, mtof(m), now + i * 0.012, dur, 0.15));
+              toneClave(bus, now, 0.18);
+            }
+          } else {
+            const bar = LOFI_BARS[Math.floor(step / 16) % LOFI_BARS.length];
+            const sub = step % 16;
+            if (sub === 0 || sub === 7 || sub === 10) toneDrum(bus, now, 'kick');
+            if (sub === 4 || sub === 12) toneDrum(bus, now, 'rim');
+            if (sub === 0) {
+              toneBass(bus, mtof(bar.bass), now, 1.4, 0.32, 'sine');
+              bar.chord.forEach((m, i) => tonePad(bus, mtof(m), now + i * 0.015, 2.2, 0.14));
+            }
+            if (sub === 2) tonePiano(bus, mtof(bar.arp[0]), now, 0.24, 0.11);
+            if (sub === 6) tonePiano(bus, mtof(bar.arp[1]), now, 0.24, 0.11);
+            if (sub === 10) tonePiano(bus, mtof(bar.arp[2]), now, 0.24, 0.11);
+            if (sub === 14) tonePiano(bus, mtof(bar.arp[3]), now, 0.24, 0.10);
+          }
+        }
+
+        function stop() {
+          running = false;
+          sessionId++;
+          if (timerId !== null) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+          if (activeBus) {
+            const oldBus = activeBus;
+            activeBus = null;
+            try {
+              if (ctx) {
+                const now = ctx.currentTime;
+                oldBus.gain.cancelScheduledValues(now);
+                oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+                oldBus.gain.linearRampToValueAtTime(0.0001, now + 0.05);
+              }
+              setTimeout(() => { try { oldBus.disconnect(); } catch (e) {} }, 70);
+            } catch (e) {
+              try { oldBus.disconnect(); } catch (err) {}
+            }
+          }
+        }
+
+        function start(style) {
+          try {
+            stop();
+            if (!ensureCtx()) return;
+            currentStyle = style || currentStyle;
+            sessionId++;
+            const mySess = sessionId;
+            running = true;
+
+            const bus = ctx.createGain();
+            const now = ctx.currentTime;
+            bus.gain.setValueAtTime(0.001, now);
+            bus.gain.linearRampToValueAtTime(VOL, now + 0.1);
+            bus.connect(masterGain);
+            activeBus = bus;
+
+            let step = 0;
+            const intervalMs = currentStyle === 'piano' ? 238 : (currentStyle === 'bossa' ? 134 : 153);
+
+            triggerStep(mySess, bus, currentStyle, step++);
+            timerId = setInterval(() => {
+              if (mySess !== sessionId || !running) {
+                clearInterval(timerId);
+                timerId = null;
+                return;
+              }
+              triggerStep(mySess, bus, currentStyle, step++);
+            }, intervalMs);
+          } catch (e) {}
+        }
+
+        return { start, stop, playGoalChime, isRunning: () => running };
+      })();
+
+      /* =========================================
+         6. State Initialization & Persistence
+      ========================================= */
+      let deck = SafeStorage.get(STORE_KEYS.DECK, null);
+      if (!Array.isArray(deck) || deck.length === 0) {
+        deck = INITIAL_QUESTIONS.map(q => ({ ...q }));
+        SafeStorage.set(STORE_KEYS.DECK, deck);
+      }
+
+      let settings = Object.assign({
+        category: 'すべて',
+        level: 0,
+        shuffle: false,
+        currentItemId: null,
+        pauseSec: 3.5,
+        enRate: 1.0,
+        bgmOn: false,
+        bgmStyle: 'piano',
+        dailyGoal: 15
+      }, SafeStorage.get(STORE_KEYS.SETTINGS, {}));
+
+      let stats = Object.assign({
+        dailyCounts: {},
+        totalCompleted: 0
+      }, SafeStorage.get(STORE_KEYS.STATS, {}));
+      if (!stats.dailyCounts || typeof stats.dailyCounts !== 'object') {
+        stats.dailyCounts = {};
+      }
+
+      let queue = [];
+      let currentIdx = 0;
+      let isPlaying = false;
+      let phase = 'idle';
+      let runToken = 0;
+      let timers = [];
+      let countdownInterval = null;
+      let voices = [];
+      const activeUtterances = [];
+
+      // DOM References
+      const counterPill = document.getElementById('counterPill');
+      const streakBtn = document.getElementById('streakBtn');
+      const openManageBtn = document.getElementById('openManageBtn');
+      const categoryRow = document.getElementById('categoryRow');
+      const levelSeg = document.getElementById('levelSeg');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const progressBar = document.getElementById('progressBar');
+      const cardLvBadge = document.getElementById('cardLvBadge');
+      const cardCatTag = document.getElementById('cardCatTag');
+      const statusPill = document.getElementById('statusPill');
+      const jpText = document.getElementById('jpText');
+      const enArea = document.getElementById('enArea');
+      const enText = document.getElementById('enText');
+      const prevBtn = document.getElementById('prevBtn');
+      const playBtn = document.getElementById('playBtn');
+      const speakEnBtn = document.getElementById('speakEnBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const pauseSlider = document.getElementById('pauseSlider');
+      const pauseVal = document.getElementById('pauseVal');
+      const rateSlider = document.getElementById('rateSlider');
+      const rateVal = document.getElementById('rateVal');
+      const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+      const bgmStyleBtns = document.querySelectorAll('.bgm-style-btn');
+      const okBtn = document.getElementById('okBtn');
+      const weakBtn = document.getElementById('weakBtn');
+
+      // Stats Modal DOM
+      const statsModal = document.getElementById('statsModal');
+      const closeStatsBtn = document.getElementById('closeStatsBtn');
+      const statsSummaryGrid = document.getElementById('statsSummaryGrid');
+      const goalBtns = document.querySelectorAll('.goal-chip');
+      const weekCal = document.getElementById('weekCal');
+      const lvProgList = document.getElementById('lvProgList');
+      const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+      // Manage Modal DOM
+      const manageModal = document.getElementById('manageModal');
+      const closeManageBtn = document.getElementById('closeManageBtn');
+      const modalTabBtns = document.querySelectorAll('.modal-tab-btn');
+      const tabPanes = {
+        single: document.getElementById('tab-single'),
+        bulk: document.getElementById('tab-bulk'),
+        list: document.getElementById('tab-list')
+      };
+      const addJpInput = document.getElementById('addJpInput');
+      const addEnInput = document.getElementById('addEnInput');
+      const addCatSelect = document.getElementById('addCatSelect');
+      const addLvSelect = document.getElementById('addLvSelect');
+      const addSingleBtn = document.getElementById('addSingleBtn');
+      const copyPromptBtn = document.getElementById('copyPromptBtn');
+      const jsonTextarea = document.getElementById('jsonTextarea');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const resetDeckBtn = document.getElementById('resetDeckBtn');
+      const searchInput = document.getElementById('searchInput');
+      const phraseList = document.getElementById('phraseList');
+
+      /* =========================================
+         7. Streak & Stats Calculations
+      ========================================= */
+      function calcStreakDays() {
+        let streak = 0;
+        const todayKey = getTodayKey(0);
+        const todayCount = stats.dailyCounts[todayKey] || 0;
+        let offset = todayCount > 0 ? 0 : -1;
+        while (true) {
+          const k = getTodayKey(offset);
+          if ((stats.dailyCounts[k] || 0) > 0) {
+            streak++;
+            offset--;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function recordStudyCompletion() {
+        const todayKey = getTodayKey(0);
+        const prev = stats.dailyCounts[todayKey] || 0;
+        const next = prev + 1;
+        stats.dailyCounts[todayKey] = next;
+        stats.totalCompleted = (stats.totalCompleted || 0) + 1;
+        SafeStorage.set(STORE_KEYS.STATS, stats);
+        renderStreakPill();
+
+        if (prev < settings.dailyGoal && next >= settings.dailyGoal) {
+          CafeBgm.playGoalChime();
+          showToast(`🎉 今日の目標 ${settings.dailyGoal}問 達成！`);
+        }
+      }
+
+      function renderStreakPill() {
+        const streak = calcStreakDays();
+        const todayCount = stats.dailyCounts[getTodayKey(0)] || 0;
+        streakBtn.textContent = `🔥 ${streak}日 · ${todayCount}/${settings.dailyGoal}`;
+        streakBtn.classList.toggle('goal-met', todayCount >= settings.dailyGoal);
+      }
+
+      function renderStatsModal() {
+        const streak = calcStreakDays();
+        const todayCount = stats.dailyCounts[getTodayKey(0)] || 0;
+        const masteredItems = deck.filter(q => (q.mastered || 0) > 0).length;
+
+        statsSummaryGrid.innerHTML = `
+          <div class="stat-box">
+            <div class="stat-box-val">🔥 ${streak}日</div>
+            <div class="stat-box-lbl">連続学習</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">${todayCount} / ${settings.dailyGoal}</div>
+            <div class="stat-box-lbl">今日の達成</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">${masteredItems} / ${deck.length}</div>
+            <div class="stat-box-lbl">習得フレーズ</div>
+          </div>
+        `;
+
+        goalBtns.forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.goal) === settings.dailyGoal);
+        });
+
+        // 7-day calendar
+        const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+        let calHtml = '';
+        for (let i = -6; i <= 0; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() + i);
+          const k = getTodayKey(i);
+          const cnt = stats.dailyCounts[k] || 0;
+          const pct = Math.min(100, Math.round((cnt / Math.max(1, settings.dailyGoal)) * 100));
+          const met = cnt >= settings.dailyGoal;
+          calHtml += `
+            <div class="day-col">
+              <span class="day-cnt">${cnt}</span>
+              <div class="day-bar-wrap">
+                <div class="day-bar-fill ${met ? 'met' : ''}" style="height:${pct}%"></div>
+              </div>
+              <span class="day-lbl">${i === 0 ? '今日' : dayNames[d.getDay()]}</span>
+            </div>
+          `;
+        }
+        weekCal.innerHTML = calHtml;
+
+        // Level mastery bars
+        const lvMeta = [
+          { lv: 1, name: 'Lv.1 基礎', color: '#059669' },
+          { lv: 2, name: 'Lv.2 標準', color: '#2563EB' },
+          { lv: 3, name: 'Lv.3 実践', color: '#1E3A8A' }
+        ];
+        lvProgList.innerHTML = lvMeta.map(m => {
+          const total = deck.filter(q => (q.level || 2) === m.lv).length;
+          const done = deck.filter(q => (q.level || 2) === m.lv && (q.mastered || 0) > 0).length;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+          return `
+            <div class="lv-prog-item">
+              <div class="lv-prog-head">
+                <span>${m.name}</span>
+                <span>${done} / ${total} (${pct}%)</span>
+              </div>
+              <div class="lv-prog-track">
+                <div class="lv-prog-bar" style="width:${pct}%;background:${m.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================
+         8. Bulletproof Speech Engine (iOS/WebView Safe)
+      ========================================= */
+      function getSynth() {
+        try {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
+            return window.speechSynthesis;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function loadVoices() {
+        const s = getSynth();
+        if (s && typeof s.getVoices === 'function') {
+          try { voices = s.getVoices() || []; } catch (e) {}
+        }
+      }
+      loadVoices();
+      try {
+        const s0 = getSynth();
+        if (s0 && typeof s0.addEventListener === 'function') {
+          s0.addEventListener('voiceschanged', loadVoices);
+        }
+      } catch (e) {}
+
+      function pickVoice(lang) {
+        if (!voices.length) loadVoices();
+        const low = lang.toLowerCase();
+        return (
+          voices.find(v => v.lang && v.lang.toLowerCase() === low) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith(low.slice(0, 2))) ||
+          null
+        );
+      }
+
+      function cancelSpeechIfBusy() {
+        const s = getSynth();
+        if (s && (s.speaking || s.pending)) {
+          try { s.cancel(); } catch (e) {}
+        }
+        activeUtterances.length = 0;
+      }
+
+      function clearTimers() {
+        timers.forEach(id => clearTimeout(id));
+        timers = [];
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }
+
+      function speakSafe(text, lang, rate, myToken, onDone, isDirectGesture) {
+        let done = false;
+        let started = false;
+        const isJa = lang.toLowerCase().startsWith('ja');
+        const estMs = isJa
+          ? Math.max(1500, Math.round(text.length * 155))
+          : Math.max(1600, Math.round((text.length * 74) / Math.max(0.5, rate)));
+
+        let maxTimer = null;
+        let startWatchdog = null;
+
+        function finish() {
+          if (done) return;
+          done = true;
+          clearTimeout(maxTimer);
+          clearTimeout(startWatchdog);
+          if (myToken !== runToken) return;
+          onDone();
+        }
+
+        maxTimer = setTimeout(finish, estMs + 2400);
+        timers.push(maxTimer);
+
+        startWatchdog = setTimeout(() => {
+          if (!started && !done && myToken === runToken) {
+            const rem = Math.max(400, estMs - 1200);
+            timers.push(setTimeout(finish, rem));
+          }
+        }, 1200);
+        timers.push(startWatchdog);
+
+        try {
+          const synth = getSynth();
+          if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+          if (typeof synth.resume === 'function') {
+            try { synth.resume(); } catch (e) {}
+          }
+
+          const busy = Boolean(synth.speaking || synth.pending);
+          const execute = () => {
+            if (done || myToken !== runToken) return;
+            try {
+              const utt = new SpeechSynthesisUtterance(text);
+              utt.lang = lang;
+              utt.rate = rate;
+              const v = pickVoice(lang);
+              if (v) utt.voice = v;
+
+              activeUtterances.push(utt);
+              if (activeUtterances.length > 6) activeUtterances.shift();
+
+              utt.onstart = () => {
+                started = true;
+                clearTimeout(startWatchdog);
+              };
+              utt.onend = () => finish();
+              utt.onerror = () => finish();
+
+              synth.speak(utt);
+            } catch (e) {}
+          };
+
+          if (busy) {
+            try { synth.cancel(); } catch (e) {}
+            if (isDirectGesture) {
+              execute();
+            } else {
+              timers.push(setTimeout(execute, 60));
+            }
+          } else {
+            execute();
+          }
+        } catch (e) {}
+      }
+
+      /* =========================================
+         9. Queue, Shuffle & UI Rendering
+      ========================================= */
+      function saveCurrentItemId() {
+        const item = queue[currentIdx];
+        settings.currentItemId = item ? item.id : null;
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+      }
+
+      function buildQueue(preserveItemId) {
+        let list = settings.level === 0
+          ? deck.slice()
+          : deck.filter(q => (q.level || 2) === settings.level);
+
+        if (settings.category === '苦手') {
+          list = list.filter(q => q.weak);
+        } else if (settings.category !== 'すべて') {
+          list = list.filter(q => q.category === settings.category);
+        }
+
+        if (settings.shuffle && list.length > 1) {
+          for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = list[i];
+            list[i] = list[j];
+            list[j] = tmp;
+          }
+        }
+
+        queue = list;
+        if (preserveItemId && settings.currentItemId) {
+          const foundIdx = queue.findIndex(q => q.id === settings.currentItemId);
+          currentIdx = foundIdx >= 0 ? foundIdx : 0;
+        } else {
+          currentIdx = 0;
+        }
+      }
+
+      function renderCategories() {
+        categoryRow.innerHTML = '';
+        const scoped = settings.level === 0 ? deck : deck.filter(q => (q.level || 2) === settings.level);
+        CATEGORIES.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-pill' + (settings.category === cat ? ' active' : '');
+          if (cat === '苦手') {
+            const wc = scoped.filter(q => q.weak).length;
+            btn.textContent = wc > 0 ? `苦手(${wc})` : '苦手';
+          } else {
+            btn.textContent = cat;
+          }
+          btn.addEventListener('click', () => {
+            settings.category = cat;
+            SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+            const wasPlaying = isPlaying;
+            stopPlayback();
+            buildQueue(false);
+            saveCurrentItemId();
+            renderCategories();
+            renderCard(false);
+            if (wasPlaying && queue.length > 0) startPlayback();
+          });
+          categoryRow.appendChild(btn);
+        });
+      }
+
+      function renderLevels() {
+        levelSeg.innerHTML = '';
+        LEVELS.forEach(lv => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'level-btn' + (settings.level === lv.id ? ' active' : '');
+          btn.textContent = lv.label;
+          btn.addEventListener('click', () => {
+            if (settings.level === lv.id) return;
+            settings.level = lv.id;
+            SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+            const wasPlaying = isPlaying;
+            stopPlayback();
+            buildQueue(false);
+            saveCurrentItemId();
+            renderLevels();
+            renderCategories();
+            renderCard(false);
+            if (wasPlaying && queue.length > 0) startPlayback();
+          });
+          levelSeg.appendChild(btn);
+        });
+      }
+
+      function setStatus(label, cls, pct) {
+        statusPill.textContent = label;
+        statusPill.className = 'status-pill' + (cls ? ' ' + cls : '');
+        progressBar.className = 'progress-bar' + (cls ? ' ' + cls : '');
+        progressBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+
+      function showEn(reveal) {
+        const item = queue[currentIdx];
+        if (!item) {
+          enText.className = 'en-placeholder';
+          enText.textContent = '該当する問題がありません';
+          return;
+        }
+        enText.textContent = item.en;
+        enText.className = reveal ? 'en-text' : 'en-text blurred';
+      }
+
+      function renderCard(reveal) {
+        if (queue.length === 0) {
+          counterPill.textContent = '0 / 0';
+          cardCatTag.textContent = settings.category;
+          cardLvBadge.style.display = 'none';
+          jpText.textContent = settings.category === '苦手'
+            ? 'この条件で苦手な問題はまだありません'
+            : 'この条件に問題がありません';
+          showEn(false);
+          setStatus('待機中', '', 0);
+          return;
+        }
+        if (currentIdx >= queue.length) currentIdx = 0;
+        const item = queue[currentIdx];
+        const lv = item.level || 2;
+        counterPill.textContent = `${currentIdx + 1} / ${queue.length}`;
+        cardLvBadge.style.display = 'inline-block';
+        cardLvBadge.textContent = `Lv.${lv}`;
+        cardLvBadge.className = `card-lv-badge lv${lv}`;
+        cardCatTag.textContent = item.category + (item.weak ? ' ★' : '');
+        jpText.textContent = item.jp;
+        showEn(Boolean(reveal));
+        saveCurrentItemId();
+      }
+
+      function syncControls() {
+        pauseSlider.value = settings.pauseSec;
+        pauseVal.textContent = `${Number(settings.pauseSec).toFixed(1)}秒`;
+        rateSlider.value = settings.enRate;
+        rateVal.textContent = `${Number(settings.enRate).toFixed(1)}x`;
+        shuffleBtn.classList.toggle('active', Boolean(settings.shuffle));
+
+        bgmToggleBtn.classList.toggle('on', settings.bgmOn);
+        bgmToggleBtn.textContent = settings.bgmOn ? '♪ BGM ON' : '♪ BGM OFF';
+
+        bgmStyleBtns.forEach(b => {
+          b.classList.toggle('active', b.dataset.style === settings.bgmStyle);
+        });
+
+        if (isPlaying) {
+          playBtn.textContent = '⏹ 停止';
+          playBtn.classList.add('playing');
+        } else {
+          playBtn.textContent = '▶ 自動再生';
+          playBtn.classList.remove('playing');
+        }
+      }
+
+      /* =========================================
+         10. Hands-Free Auto-Play Flow
+      ========================================= */
+      function runEnglishPhase(myToken) {
+        if (!isPlaying || myToken !== runToken || queue.length === 0) return;
+        const item = queue[currentIdx];
+
+        phase = 'en1';
+        showEn(true);
+        setStatus('英語 1/2', 'en', 75);
+
+        speakSafe(item.en, 'en-US', settings.enRate, myToken, () => {
+          if (!isPlaying || myToken !== runToken) return;
+
+          timers.push(setTimeout(() => {
+            if (!isPlaying || myToken !== runToken) return;
+            phase = 'en2';
+            setStatus('英語 2/2', 'en', 94);
+
+            speakSafe(item.en, 'en-US', settings.enRate, myToken, () => {
+              if (!isPlaying || myToken !== runToken) return;
+              setStatus('英語 2/2', 'en', 100);
+              recordStudyCompletion();
+
+              timers.push(setTimeout(() => {
+                if (!isPlaying || myToken !== runToken) return;
+                currentIdx = (currentIdx + 1) % queue.length;
+                runCycle(false);
+              }, 600));
+            }, false);
+          }, 500));
+        }, false);
+      }
+
+      function runCycle(isDirectGesture) {
+        if (!isPlaying || queue.length === 0) return;
+        clearTimers();
+        runToken++;
+        const myToken = runToken;
+        const item = queue[currentIdx];
+
+        renderCard(false);
+        phase = 'jp';
+        setStatus('日本語', 'jp', 12);
+
+        speakSafe(item.jp, 'ja-JP', 1.05, myToken, () => {
+          if (!isPlaying || myToken !== runToken) return;
+
+          phase = 'think';
+          const pauseMs = settings.pauseSec * 1000;
+          const startTs = Date.now();
+          setStatus(`思考中 ${settings.pauseSec.toFixed(1)}s`, 'think', 12);
+
+          countdownInterval = setInterval(() => {
+            if (!isPlaying || myToken !== runToken) {
+              clearInterval(countdownInterval);
+              countdownInterval = null;
+              return;
+            }
+            const elapsed = Date.now() - startTs;
+            const rem = Math.max(0, (pauseMs - elapsed) / 1000);
+            const ratio = Math.min(1, elapsed / pauseMs);
+            setStatus(`思考中 ${rem.toFixed(1)}s`, 'think', 12 + ratio * 60);
+            if (ratio >= 1) {
+              clearInterval(countdownInterval);
+              countdownInterval = null;
+            }
+          }, 50);
+
+          timers.push(setTimeout(() => {
+            if (!isPlaying || myToken !== runToken) return;
+            runEnglishPhase(myToken);
+          }, pauseMs));
+        }, Boolean(isDirectGesture));
+      }
+
+      function startPlayback() {
+        if (queue.length === 0) {
+          showToast('再生する問題がありません');
+          return;
+        }
+        isPlaying = true;
+        settings.bgmOn = true;
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        CafeBgm.start(settings.bgmStyle);
+        acquireWakeLock();
+        syncControls();
+        runCycle(true);
+      }
+
+      function stopPlayback() {
+        isPlaying = false;
+        phase = 'idle';
+        runToken++;
+        clearTimers();
+        cancelSpeechIfBusy();
+        CafeBgm.stop();
+        releaseWakeLock();
+        settings.bgmOn = false;
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        syncControls();
+        setStatus('待機中', '', 0);
+      }
+
+      /* =========================================
+         11. Main Controls Event Listeners
+      ========================================= */
+      playBtn.addEventListener('click', () => {
+        if (isPlaying) stopPlayback();
+        else startPlayback();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (queue.length === 0) return;
+        currentIdx = (currentIdx - 1 + queue.length) % queue.length;
+        if (isPlaying) {
+          runCycle(true);
+        } else {
+          runToken++;
+          clearTimers();
+          cancelSpeechIfBusy();
+          renderCard(false);
+          setStatus('待機中', '', 0);
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (queue.length === 0) return;
+        currentIdx = (currentIdx + 1) % queue.length;
+        if (isPlaying) {
+          runCycle(true);
+        } else {
+          runToken++;
+          clearTimers();
+          cancelSpeechIfBusy();
+          renderCard(false);
+          setStatus('待機中', '', 0);
+        }
+      });
+
+      speakEnBtn.addEventListener('click', () => {
+        if (queue.length === 0) return;
+        const item = queue[currentIdx];
+        showEn(true);
+        if (isPlaying) {
+          clearTimers();
+          runToken++;
+          runEnglishPhase(runToken);
+        } else {
+          runToken++;
+          const myToken = runToken;
+          setStatus('英語', 'en', 100);
+          speakSafe(item.en, 'en-US', settings.enRate, myToken, () => {
+            if (!isPlaying && myToken === runToken) setStatus('待機中', '', 0);
+          }, true);
+        }
+      });
+
+      enArea.addEventListener('click', () => {
+        if (queue.length > 0) showEn(true);
+      });
+
+      shuffleBtn.addEventListener('click', () => {
+        settings.shuffle = !settings.shuffle;
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        const wasPlaying = isPlaying;
+        stopPlayback();
+        buildQueue(false);
+        syncControls();
+        renderCard(false);
+        showToast(settings.shuffle ? 'シャッフル ON' : 'シャッフル OFF');
+        if (wasPlaying && queue.length > 0) startPlayback();
+      });
+
+      okBtn.addEventListener('click', () => {
+        if (queue.length === 0) return;
+        const item = queue[currentIdx];
+        item.mastered = (item.mastered || 0) + 1;
+        item.weak = false;
+        SafeStorage.set(STORE_KEYS.DECK, deck);
+        recordStudyCompletion();
+
+        okBtn.classList.add('flash');
+        setTimeout(() => okBtn.classList.remove('flash'), 160);
+
+        if (settings.category === '苦手') {
+          queue.splice(currentIdx, 1);
+          if (currentIdx >= queue.length) currentIdx = 0;
+        } else {
+          currentIdx = (currentIdx + 1) % queue.length;
+        }
+        renderCategories();
+
+        if (isPlaying) {
+          if (queue.length === 0) {
+            stopPlayback();
+            renderCard(false);
+          } else {
+            runCycle(true);
+          }
+        } else {
+          runToken++;
+          clearTimers();
+          cancelSpeechIfBusy();
+          renderCard(false);
+          setStatus('待機中', '', 0);
+        }
+      });
+
+      weakBtn.addEventListener('click', () => {
+        if (queue.length === 0) return;
+        const item = queue[currentIdx];
+        item.weak = true;
+        SafeStorage.set(STORE_KEYS.DECK, deck);
+
+        const insertPos = Math.min(queue.length, currentIdx + 4);
+        queue.splice(insertPos, 0, item);
+
+        weakBtn.classList.add('flash');
+        setTimeout(() => weakBtn.classList.remove('flash'), 160);
+        renderCategories();
+        cardCatTag.textContent = item.category + ' ★';
+        showToast('苦手登録：3問後に再出題します');
+
+        if (isPlaying && phase === 'think') {
+          clearTimers();
+          runToken++;
+          runEnglishPhase(runToken);
+        } else if (!isPlaying) {
+          showEn(true);
+        }
+      });
+
+      pauseSlider.addEventListener('input', (e) => {
+        settings.pauseSec = parseFloat(e.target.value);
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        syncControls();
+      });
+
+      rateSlider.addEventListener('input', (e) => {
+        settings.enRate = parseFloat(e.target.value);
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        syncControls();
+      });
+
+      bgmToggleBtn.addEventListener('click', () => {
+        settings.bgmOn = !settings.bgmOn;
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        syncControls();
+        if (settings.bgmOn) CafeBgm.start(settings.bgmStyle);
+        else CafeBgm.stop();
+      });
+
+      bgmStyleBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.bgmStyle = btn.dataset.style;
+          settings.bgmOn = true;
+          SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+          syncControls();
+          CafeBgm.start(settings.bgmStyle);
+        });
+      });
+
+      /* =========================================
+         12. Stats Modal Events
+      ========================================= */
+      streakBtn.addEventListener('click', () => {
+        renderStatsModal();
+        statsModal.classList.add('open');
+      });
+
+      closeStatsBtn.addEventListener('click', () => statsModal.classList.remove('open'));
+      statsModal.addEventListener('click', (e) => {
+        if (e.target === statsModal) statsModal.classList.remove('open');
+      });
+
+      goalBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.dailyGoal = Number(btn.dataset.goal);
+          SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+          renderStreakPill();
+          renderStatsModal();
+          showToast(`1日の目標を ${settings.dailyGoal}問 に変更しました`);
+        });
+      });
+
+      resetStatsBtn.addEventListener('click', () => {
+        stats = { dailyCounts: {}, totalCompleted: 0 };
+        SafeStorage.set(STORE_KEYS.STATS, stats);
+        renderStreakPill();
+        renderStatsModal();
+        showToast('学習統計をリセットしました');
+      });
+
+      /* =========================================
+         13. Manage Modal (3 Tabs) Events
+      ========================================= */
+      const WEEKLY_PROMPT = `直近1週間の私の会話ログや関心トピック（人事企画・経営、2歳児育児、ゴルフ、剣道、サウナ、ランニング、食事・飲み会）から、普段使いそうな言い回しを15個抽出し、中学英語ベースの瞬間英作文用JSON配列を作成してください。
+
+【出力ルール】
+・出力はJSON配列のみ（説明文は不要）
+・levelは 1（中1〜2基礎）、2（中2〜3標準）、3（実践）をバランスよく配分
+・categoryは「実務・経営」「日常・家庭」「Versant構文」のいずれか
+
+【フォーマット】
+[
+  {
+    "level": 2,
+    "category": "実務・経営",
+    "jp": "日本語フレーズ",
+    "en": "Simple natural English sentence."
+  }
+]`;
+
+      function switchManageTab(tabName) {
+        modalTabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        Object.keys(tabPanes).forEach(k => tabPanes[k].classList.toggle('active', k === tabName));
+        if (tabName === 'list') renderPhraseList();
+      }
+
+      function renderPhraseList() {
+        const qStr = (searchInput.value || '').trim().toLowerCase();
+        const filtered = deck.filter(item => {
+          if (!qStr) return true;
+          return item.jp.toLowerCase().includes(qStr) || item.en.toLowerCase().includes(qStr);
+        });
+
+        phraseList.innerHTML = '';
+        if (filtered.length === 0) {
+          phraseList.innerHTML = '<div style="text-align:center;font-size:12px;color:#64748B;padding:16px;">該当するフレーズがありません</div>';
+          return;
+        }
+
+        filtered.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'phrase-item';
+          const lv = item.level || 2;
+          el.innerHTML = `
+            <div class="phrase-item-top">
+              <div class="card-badges">
+                <span class="card-lv-badge lv${lv}">Lv.${lv}</span>
+                <span class="card-cat-tag">${item.category}</span>
+                <span style="font-size:10.5px;font-weight:700;color:#64748B;">OK:${item.mastered || 0}</span>
+              </div>
+              <div class="phrase-actions">
+                <button class="mini-chip ${item.weak ? 'weak-on' : ''}" type="button" data-action="weak">★苦手</button>
+                ${item.custom ? '<button class="mini-chip del" type="button" data-action="del">削除</button>' : ''}
+              </div>
+            </div>
+            <div class="phrase-jp"></div>
+            <div class="phrase-en"></div>
+          `;
+          el.querySelector('.phrase-jp').textContent = item.jp;
+          el.querySelector('.phrase-en').textContent = item.en;
+
+          el.querySelector('[data-action="weak"]').addEventListener('click', () => {
+            item.weak = !item.weak;
+            SafeStorage.set(STORE_KEYS.DECK, deck);
+            renderCategories();
+            renderPhraseList();
+          });
+
+          const delBtn = el.querySelector('[data-action="del"]');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              deck = deck.filter(d => d.id !== item.id);
+              SafeStorage.set(STORE_KEYS.DECK, deck);
+              stopPlayback();
+              buildQueue(true);
+              renderCategories();
+              renderCard(false);
+              renderPhraseList();
+              showToast('カスタム問題を削除しました');
+            });
+          }
+          phraseList.appendChild(el);
+        });
+      }
+
+      openManageBtn.addEventListener('click', () => {
+        switchManageTab('single');
+        manageModal.classList.add('open');
+      });
+
+      closeManageBtn.addEventListener('click', () => manageModal.classList.remove('open'));
+      manageModal.addEventListener('click', (e) => {
+        if (e.target === manageModal) manageModal.classList.remove('open');
+      });
+
+      modalTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchManageTab(btn.dataset.tab));
+      });
+
+      searchInput.addEventListener('input', renderPhraseList);
+
+      addSingleBtn.addEventListener('click', () => {
+        const jp = addJpInput.value.trim();
+        const en = addEnInput.value.trim();
+        if (!jp || !en) {
+          showToast('日本語と英語の両方を入力してください');
+          return;
+        }
+        const newItem = {
+          id: 'usr_' + Date.now(),
+          level: Number(addLvSelect.value) || 2,
+          category: addCatSelect.value || '実務・経営',
+          jp,
+          en,
+          weak: false,
+          mastered: 0,
+          custom: true
+        };
+        deck.unshift(newItem);
+        SafeStorage.set(STORE_KEYS.DECK, deck);
+        addJpInput.value = '';
+        addEnInput.value = '';
+        stopPlayback();
+        settings.currentItemId = newItem.id;
+        buildQueue(true);
+        renderCategories();
+        renderCard(false);
+        manageModal.classList.remove('open');
+        showToast('1問追加しました');
+      });
+
+      copyPromptBtn.addEventListener('click', () => {
+        if (copyToClipboard(WEEKLY_PROMPT)) showToast('週次プロンプトをコピーしました');
+        else showToast('コピーに失敗しました');
+      });
+
+      importJsonBtn.addEventListener('click', () => {
+        const raw = jsonTextarea.value.trim();
+        if (!raw) {
+          showToast('JSONを貼り付けてください');
+          return;
+        }
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        try {
+          const parsed = JSON.parse(cleaned);
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          let added = 0;
+          const validCats = ['実務・経営', '日常・家庭', 'Versant構文'];
+          arr.forEach((it, i) => {
+            const jp = it && (it.jp || it.ja);
+            const en = it && it.en;
+            if (jp && en) {
+              const cat = validCats.includes(it.category) ? it.category : '実務・経営';
+              const lv = [1, 2, 3].includes(Number(it.level)) ? Number(it.level) : 2;
+              deck.push({
+                id: 'usr_' + Date.now() + '_' + i,
+                level: lv,
+                category: cat,
+                jp: String(jp).trim(),
+                en: String(en).trim(),
+                weak: false,
+                mastered: 0,
+                custom: true
+              });
+              added++;
+            }
+          });
+          if (added === 0) {
+            showToast('有効な問題データが見つかりませんでした');
+            return;
+          }
+          SafeStorage.set(STORE_KEYS.DECK, deck);
+          jsonTextarea.value = '';
+          stopPlayback();
+          buildQueue(true);
+          renderLevels();
+          renderCategories();
+          renderCard(false);
+          manageModal.classList.remove('open');
+          showToast(`${added}問を追加しました`);
+        } catch (e) {
+          showToast('JSON形式エラー：括弧やカンマを確認してください');
+        }
+      });
+
+      exportJsonBtn.addEventListener('click', () => {
+        const str = JSON.stringify(
+          deck.map(({ level, category, jp, en }) => ({ level, category, jp, en })),
+          null,
+          2
+        );
+        jsonTextarea.value = str;
+        if (copyToClipboard(str)) showToast('全問題のJSONをコピーしました');
+        else showToast('テキスト欄にJSONを出力しました');
+      });
+
+      resetDeckBtn.addEventListener('click', () => {
+        deck = INITIAL_QUESTIONS.map(q => ({ ...q }));
+        SafeStorage.set(STORE_KEYS.DECK, deck);
+        stopPlayback();
+        settings.level = 0;
+        settings.category = 'すべて';
+        settings.currentItemId = null;
+        SafeStorage.set(STORE_KEYS.SETTINGS, settings);
+        buildQueue(false);
+        renderLevels();
+        renderCategories();
+        renderCard(false);
+        manageModal.classList.remove('open');
+        showToast('初期54問にリセットしました');
+      });
+
+      /* =========================================
+         14. Init
+      ========================================= */
+      buildQueue(true);
+      renderCategories();
+      renderLevels();
+      renderStreakPill();
+      syncControls();
+      renderCard(false);
+    })();
+  </script>
+</body>
+</html>
